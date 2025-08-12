@@ -2,9 +2,8 @@ name: Deploy Backend to Elastic Beanstalk
 
 on:
   push:
-    branches: [main]
-    paths:
-      - "backend/**"
+    branches:
+      - main
   workflow_dispatch:
 
 env:
@@ -56,9 +55,9 @@ jobs:
           aws_secret_key: ${{ secrets.AWS_DEPLOY_SECRET_KEY }}
           application_name: ${{ env.APPLICATION_NAME }}
           environment_name: ${{ env.ENVIRONMENT_NAME }}
-          version_label: ${{ github.sha }}
+          version_label: ${{ github.sha }}-${{ github.run_number }}
           region: ${{ env.AWS_REGION }}
           deployment_package: backend-deployment.zip
           use_existing_version_if_available: false
-          wait_for_deployment: true
-          wait_for_environment_recovery: true
+          wait_for_deployment: false
+          wait_for_environment_recovery: false
