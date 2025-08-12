@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import { firebaseAdmin } from '../services/firebase-admin';
 
 export interface AuthenticatedRequest extends Request {
+  requestId?: string;
   user?: {
     uid: string;
     email: string;
@@ -10,8 +11,8 @@ export interface AuthenticatedRequest extends Request {
 }
 
 export const authenticateToken = async (
-  req: AuthenticatedRequest, 
-  res: Response, 
+  req: AuthenticatedRequest,
+  res: Response,
   next: NextFunction
 ): Promise<void> => {
   try {
@@ -28,7 +29,7 @@ export const authenticateToken = async (
 
     // Verify token with Firebase Admin
     const verification = await firebaseAdmin.verifyToken(token);
-    
+
     if (!verification.valid) {
       res.status(401).json({
         error: 'Access denied',
@@ -52,8 +53,8 @@ export const authenticateToken = async (
 
 // Optional authentication middleware (doesn't block if Firebase is not configured)
 export const optionalAuth = async (
-  req: AuthenticatedRequest, 
-  res: Response, 
+  req: AuthenticatedRequest,
+  res: Response,
   next: NextFunction
 ): Promise<void> => {
   try {
@@ -75,7 +76,7 @@ export const optionalAuth = async (
 
     // Verify token if provided
     const verification = await firebaseAdmin.verifyToken(token);
-    
+
     if (verification.valid) {
       req.user = verification.user;
     } else {
