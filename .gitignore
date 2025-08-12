@@ -16,4 +16,3 @@ coverage/
 *firebase-adminsdk*.json
 test.csv
 .elasticbeanstalk/
-.ebextensions/
