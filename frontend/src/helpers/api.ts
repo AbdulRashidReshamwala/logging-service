@@ -1,16 +1,15 @@
-import axios from 'axios';
-import { auth } from './config/firebase';
+import axios from "axios";
+import { auth } from "../config/firebase";
 
 // Use environment-specific API base URL
 const getBaseURL = () => {
   // In development, use the proxy
   if (import.meta.env.DEV) {
-    return '/api';
+    return "/api";
   }
-  
-  // In production, use the full backend URL
-  // This will be replaced by your actual Elastic Beanstalk URL
-  return (window as any).__API_BASE_URL__ || 'https://your-backend-url.elasticbeanstalk.com/api';
+
+  // In production, use the environment variable
+  return import.meta.env.VITE_API_URL || "https://your-backend-url.elasticbeanstalk.com";
 };
 
 const api = axios.create({
@@ -27,7 +26,7 @@ api.interceptors.request.use(
         config.headers.Authorization = `Bearer ${token}`;
       }
     } catch (error) {
-      console.warn('Failed to get auth token:', error);
+      console.warn("Failed to get auth token:", error);
     }
     return config;
   },
@@ -48,7 +47,7 @@ api.interceptors.response.use(
           return api.request(error.config);
         }
       } catch (refreshError) {
-        console.error('Token refresh failed:', refreshError);
+        console.error("Token refresh failed:", refreshError);
       }
     }
     return Promise.reject(error);
@@ -101,20 +100,20 @@ export const logsApi = {
     if (currentQueryController) {
       currentQueryController.abort();
     }
-    
+
     // Create new controller for this request
     currentQueryController = new AbortController();
-    
+
     try {
-      const response = await api.get('/logs/query', { 
+      const response = await api.get("/logs/query", {
         params,
-        signal: currentQueryController.signal 
+        signal: currentQueryController.signal,
       });
       return response.data;
     } catch (error: any) {
       // Don't throw error if request was intentionally cancelled
-      if (error.name === 'AbortError' || error.code === 'ERR_CANCELED') {
-        throw new Error('Request cancelled');
+      if (error.name === "AbortError" || error.code === "ERR_CANCELED") {
+        throw new Error("Request cancelled");
       }
       throw error;
     } finally {
@@ -122,25 +121,28 @@ export const logsApi = {
     }
   },
 
-  async getStats(startDate?: string, endDate?: string): Promise<{ data: Stats[] }> {
+  async getStats(
+    startDate?: string,
+    endDate?: string
+  ): Promise<{ data: Stats[] }> {
     // Cancel previous request if still running
     if (currentStatsController) {
       currentStatsController.abort();
     }
-    
+
     // Create new controller for this request
     currentStatsController = new AbortController();
-    
+
     try {
-      const response = await api.get('/logs/stats', { 
+      const response = await api.get("/logs/stats", {
         params: { startDate, endDate },
-        signal: currentStatsController.signal 
+        signal: currentStatsController.signal,
       });
       return response.data;
     } catch (error: any) {
       // Don't throw error if request was intentionally cancelled
-      if (error.name === 'AbortError' || error.code === 'ERR_CANCELED') {
-        throw new Error('Request cancelled');
+      if (error.name === "AbortError" || error.code === "ERR_CANCELED") {
+        throw new Error("Request cancelled");
       }
       throw error;
     } finally {

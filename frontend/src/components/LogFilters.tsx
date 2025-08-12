@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { LogQuery } from '../api';
+import { LogQuery } from '../helpers/api';
 
 interface LogFiltersProps {
   filters: LogQuery;
@@ -66,10 +66,10 @@ const LogFilters: React.FC<LogFiltersProps> = ({ filters, onFiltersChange, onRef
   };
 
   const hasSearchCriteria = Boolean(
-    filters.sessionId || 
-    filters.providerId || 
-    filters.appId || 
-    filters.startTime || 
+    filters.sessionId ||
+    filters.providerId ||
+    filters.appId ||
+    filters.startTime ||
     filters.endTime ||
     filters.logType ||
     filters.source ||
@@ -104,7 +104,7 @@ const LogFilters: React.FC<LogFiltersProps> = ({ filters, onFiltersChange, onRef
             </div>
           </div>
         </div>
-        
+
         <div className="p-6">
           {/* Primary Filters - Most Important */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
@@ -167,11 +167,10 @@ const LogFilters: React.FC<LogFiltersProps> = ({ filters, onFiltersChange, onRef
                 <button
                   key={preset.value}
                   onClick={() => setTimeRange(preset.value)}
-                  className={`px-4 py-2 text-sm rounded-lg border transition-all ${
-                    selectedPreset === preset.value
+                  className={`px-4 py-2 text-sm rounded-lg border transition-all ${selectedPreset === preset.value
                       ? 'bg-grafana-accent text-white border-grafana-accent'
                       : 'bg-white dark:bg-grafana-darker text-gray-700 dark:text-grafana-text border-gray-300 dark:border-grafana-border hover:border-grafana-accent'
-                  }`}
+                    }`}
                 >
                   {preset.label}
                 </button>
@@ -211,7 +210,7 @@ const LogFilters: React.FC<LogFiltersProps> = ({ filters, onFiltersChange, onRef
                   <option value="1000">1000 logs</option>
                 </select>
               </div>
-              
+
               <button
                 onClick={onRefresh}
                 disabled={!hasSearchCriteria}
@@ -233,7 +232,7 @@ const LogFilters: React.FC<LogFiltersProps> = ({ filters, onFiltersChange, onRef
           <div className="px-4 py-3 border-b border-gray-200 dark:border-grafana-border">
             <h4 className="text-sm font-medium text-gray-900 dark:text-grafana-text">Advanced Filters</h4>
           </div>
-          
+
           <div className="p-4">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
               <div>

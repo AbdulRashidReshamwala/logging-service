@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Log } from '../api';
+import { Log } from '../helpers/api';
 
 interface LogViewerProps {
   logs: Log[];
@@ -109,22 +109,22 @@ const LogViewer: React.FC<LogViewerProps> = ({ logs }) => {
         <table className="min-w-full text-xs">
           <thead>
             <tr className="border-b border-gray-200 dark:border-grafana-border bg-gray-50/50 dark:bg-grafana-darker/50">
-              <th className="px-2 py-1.5 text-left text-xs font-medium text-gray-500 dark:text-grafana-text-secondary uppercase tracking-wider" style={{width: '140px'}}>
+              <th className="px-2 py-1.5 text-left text-xs font-medium text-gray-500 dark:text-grafana-text-secondary uppercase tracking-wider" style={{ width: '140px' }}>
                 Time
               </th>
-              <th className="px-2 py-1.5 text-left text-xs font-medium text-gray-500 dark:text-grafana-text-secondary uppercase tracking-wider" style={{width: '80px'}}>
+              <th className="px-2 py-1.5 text-left text-xs font-medium text-gray-500 dark:text-grafana-text-secondary uppercase tracking-wider" style={{ width: '80px' }}>
                 Level
               </th>
-              <th className="px-2 py-1.5 text-left text-xs font-medium text-gray-500 dark:text-grafana-text-secondary uppercase tracking-wider" style={{width: '80px'}}>
+              <th className="px-2 py-1.5 text-left text-xs font-medium text-gray-500 dark:text-grafana-text-secondary uppercase tracking-wider" style={{ width: '80px' }}>
                 Session
               </th>
-              <th className="px-2 py-1.5 text-left text-xs font-medium text-gray-500 dark:text-grafana-text-secondary uppercase tracking-wider" style={{width: '100px'}}>
+              <th className="px-2 py-1.5 text-left text-xs font-medium text-gray-500 dark:text-grafana-text-secondary uppercase tracking-wider" style={{ width: '100px' }}>
                 Source
               </th>
-              <th className="px-2 py-1.5 text-left text-xs font-medium text-gray-500 dark:text-grafana-text-secondary uppercase tracking-wider" style={{minWidth: '400px'}}>
+              <th className="px-2 py-1.5 text-left text-xs font-medium text-gray-500 dark:text-grafana-text-secondary uppercase tracking-wider" style={{ minWidth: '400px' }}>
                 Message
               </th>
-              <th className="px-2 py-1.5 text-left text-xs font-medium text-gray-500 dark:text-grafana-text-secondary uppercase tracking-wider" style={{width: '30px'}}>
+              <th className="px-2 py-1.5 text-left text-xs font-medium text-gray-500 dark:text-grafana-text-secondary uppercase tracking-wider" style={{ width: '30px' }}>
               </th>
             </tr>
           </thead>
@@ -132,29 +132,29 @@ const LogViewer: React.FC<LogViewerProps> = ({ logs }) => {
             {logs.map((log, index) => (
               <React.Fragment key={index}>
                 <tr className="hover:bg-gray-50 dark:hover:bg-grafana-darker/30 transition-colors">
-                  <td className="px-2 py-1.5 whitespace-nowrap text-xs font-mono text-gray-600 dark:text-grafana-text-secondary" style={{width: '140px'}}>
+                  <td className="px-2 py-1.5 whitespace-nowrap text-xs font-mono text-gray-600 dark:text-grafana-text-secondary" style={{ width: '140px' }}>
                     {formatTimestamp(log.timestamp).replace(',', '')}
                   </td>
-                  <td className="px-2 py-1.5 whitespace-nowrap" style={{width: '80px'}}>
+                  <td className="px-2 py-1.5 whitespace-nowrap" style={{ width: '80px' }}>
                     <div className={`inline-flex items-center space-x-0.5 px-1.5 py-0.5 rounded text-xs font-medium ${getLogTypeColor(log.log_type)}`}>
                       {getLogTypeIcon(log.log_type)}
                       <span className="uppercase text-xs">{log.log_type}</span>
                     </div>
                   </td>
-                  <td className="px-2 py-1.5 whitespace-nowrap text-xs" style={{width: '80px'}}>
+                  <td className="px-2 py-1.5 whitespace-nowrap text-xs" style={{ width: '80px' }}>
                     <code className="bg-gray-100 dark:bg-grafana-darker px-1.5 py-0.5 rounded text-xs text-gray-700 dark:text-grafana-text font-mono">
                       {log.session_id.substring(0, 6)}
                     </code>
                   </td>
-                  <td className="px-2 py-1.5 whitespace-nowrap text-xs text-gray-600 dark:text-grafana-text-secondary truncate" style={{width: '100px'}}>
+                  <td className="px-2 py-1.5 whitespace-nowrap text-xs text-gray-600 dark:text-grafana-text-secondary truncate" style={{ width: '100px' }}>
                     {log.source}
                   </td>
-                  <td className="px-2 py-1.5 text-xs text-gray-900 dark:text-grafana-text" style={{minWidth: '400px', maxWidth: '800px'}}>
+                  <td className="px-2 py-1.5 text-xs text-gray-900 dark:text-grafana-text" style={{ minWidth: '400px', maxWidth: '800px' }}>
                     <div className="font-mono leading-tight break-words whitespace-pre-wrap">
                       {log.log_line}
                     </div>
                   </td>
-                  <td className="px-2 py-1.5 whitespace-nowrap text-right" style={{width: '30px'}}>
+                  <td className="px-2 py-1.5 whitespace-nowrap text-right" style={{ width: '30px' }}>
                     <button
                       onClick={() => toggleRow(index)}
                       className="text-grafana-accent hover:text-opacity-80 transition-colors p-0.5"
@@ -187,19 +187,19 @@ const LogViewer: React.FC<LogViewerProps> = ({ logs }) => {
                             <p className="text-gray-900 dark:text-grafana-text mt-0.5 text-xs">{log.provider_id || 'N/A'}</p>
                           </div>
                         </div>
-                        
+
                         <div>
                           <span className="font-semibold text-gray-700 dark:text-grafana-text-secondary uppercase tracking-wide text-xs">Full Message</span>
                           <pre className="mt-0.5 text-gray-900 dark:text-grafana-text bg-white dark:bg-grafana-panel p-2 rounded border dark:border-grafana-border font-mono text-xs leading-snug overflow-x-auto">
-{log.log_line}
+                            {log.log_line}
                           </pre>
                         </div>
-                        
+
                         {log.metadata && log.metadata !== '{}' && (
                           <div>
                             <span className="font-semibold text-gray-700 dark:text-grafana-text-secondary uppercase tracking-wide text-xs">Metadata</span>
                             <pre className="mt-0.5 text-gray-900 dark:text-grafana-text bg-white dark:bg-grafana-panel p-2 rounded border dark:border-grafana-border font-mono text-xs leading-snug overflow-x-auto">
-{JSON.stringify(JSON.parse(log.metadata), null, 2)}
+                              {JSON.stringify(JSON.parse(log.metadata), null, 2)}
                             </pre>
                           </div>
                         )}

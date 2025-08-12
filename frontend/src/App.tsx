@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { logsApi, LogQuery } from './api';
+import { logsApi, LogQuery } from './helpers/api';
 import LogViewer from './components/LogViewer';
 import LogFilters from './components/LogFilters';
 import LoginScreen from './components/LoginScreen';
@@ -23,7 +23,7 @@ function App() {
     console.log('🔐 Authorized:', isAuthorized);
     console.log('⏳ Loading:', loading);
     console.log('🌐 Current URL:', window.location.href);
-    
+
     // Only load URL parameters if user is authenticated and authorized
     if (!user || !isAuthorized || loading) {
       console.log('❌ URL param loading blocked - auth not ready');
@@ -38,7 +38,7 @@ function App() {
 
     const urlParams = new URLSearchParams(window.location.search);
     console.log('📋 URL params string:', urlParams.toString());
-    
+
     const initialFilters: LogQuery = { limit: 100 };
 
     // Read filters from URL
@@ -103,13 +103,13 @@ function App() {
     console.log('🔗 URL update effect triggered');
     console.log('🔍 Current filters:', filters);
     console.log('📥 URL params loaded:', urlParamsLoaded);
-    
+
     // Don't update URL until we've had a chance to load URL parameters first
     if (!urlParamsLoaded) {
       console.log('⏸️ Skipping URL update - waiting for URL params to load first');
       return;
     }
-    
+
     const urlParams = new URLSearchParams();
 
     // Add non-empty filters to URL
@@ -127,7 +127,7 @@ function App() {
 
   const handleDownloadLogs = () => {
     const urlParams = new URLSearchParams();
-    
+
     // Add current filters to download URL
     Object.entries(filters).forEach(([key, value]) => {
       if (value !== undefined && value !== null && value !== '' && key !== 'limit') {
@@ -152,10 +152,10 @@ function App() {
   };
 
   const hasSearchCriteria = Boolean(
-    filters.sessionId || 
-    filters.providerId || 
-    filters.appId || 
-    filters.startTime || 
+    filters.sessionId ||
+    filters.providerId ||
+    filters.appId ||
+    filters.startTime ||
     filters.endTime ||
     filters.logType ||
     filters.source ||
@@ -195,11 +195,11 @@ function App() {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
           </svg>
         </div>
-        
+
         <nav className="flex flex-col space-y-4">
           {/* Navigation removed - single page app now */}
         </nav>
-        
+
         <div className="mt-auto">
           <button
             onClick={toggleDarkMode}
@@ -240,58 +240,57 @@ function App() {
                   </div>
                 </div>
               </div>
-              
+
               <div className="flex items-center space-x-4">
                 <div className="flex items-center space-x-2 text-xs text-gray-500 dark:text-grafana-text-secondary">
                   <div className="w-2 h-2 bg-grafana-success rounded-full"></div>
                   <span>Connected</span>
                 </div>
-                
+
                 <div className="flex items-center space-x-2">
-                    {hasSearchCriteria && (
-                      <button
-                        onClick={handleShareUrl}
-                        className="px-3 py-1.5 bg-gray-600 dark:bg-grafana-panel text-white text-sm rounded hover:bg-opacity-90 transition-all flex items-center space-x-1"
-                        title="Copy shareable URL to clipboard"
-                      >
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.367 2.684 3 3 0 00-5.367-2.684z" />
-                        </svg>
-                        <span>Share</span>
-                      </button>
-                    )}
-                    
-                    {hasSearchCriteria && logsData?.data && logsData.data.length > 0 && (
-                      <button
-                        onClick={handleDownloadLogs}
-                        className="px-3 py-1.5 bg-grafana-success text-white text-sm rounded hover:bg-opacity-90 transition-all flex items-center space-x-1"
-                      >
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                        </svg>
-                        <span>Download</span>
-                      </button>
-                    )}
-                    
+                  {hasSearchCriteria && (
                     <button
-                      onClick={() => refetch()}
-                      disabled={isLoading}
-                      className="px-3 py-1.5 bg-grafana-accent text-white text-sm rounded hover:bg-opacity-90 transition-all disabled:opacity-50"
+                      onClick={handleShareUrl}
+                      className="px-3 py-1.5 bg-gray-600 dark:bg-grafana-panel text-white text-sm rounded hover:bg-opacity-90 transition-all flex items-center space-x-1"
+                      title="Copy shareable URL to clipboard"
                     >
-                      {isLoading ? (
-                        <div className="flex items-center space-x-2">
-                          <div className="w-3 h-3 border border-white border-t-transparent rounded-full animate-spin"></div>
-                          <span>Loading...</span>
-                        </div>
-                      ) : (
-                        'Refresh'
-                      )}
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.367 2.684 3 3 0 00-5.367-2.684z" />
+                      </svg>
+                      <span>Share</span>
                     </button>
-                  </div>
-                )}
-                
-                <UserProfile />
+                  )}
+
+                  {hasSearchCriteria && logsData?.data && logsData.data.length > 0 && (
+                    <button
+                      onClick={handleDownloadLogs}
+                      className="px-3 py-1.5 bg-grafana-success text-white text-sm rounded hover:bg-opacity-90 transition-all flex items-center space-x-1"
+                    >
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                      </svg>
+                      <span>Download</span>
+                    </button>
+                  )}
+
+                  <button
+                    onClick={() => refetch()}
+                    disabled={isLoading}
+                    className="px-3 py-1.5 bg-grafana-accent text-white text-sm rounded hover:bg-opacity-90 transition-all disabled:opacity-50"
+                  >
+                    {isLoading ? (
+                      <div className="flex items-center space-x-2">
+                        <div className="w-3 h-3 border border-white border-t-transparent rounded-full animate-spin"></div>
+                        <span>Loading...</span>
+                      </div>
+                    ) : (
+                      'Refresh'
+                    )}
+                  </button>
                 </div>
+
+                <UserProfile />
+              </div>
             </div>
           </div>
         </header>
@@ -299,54 +298,54 @@ function App() {
         {/* Main panel */}
         <main className="p-6">
           <div className="space-y-6">
-              <LogFilters
-                filters={filters}
-                onFiltersChange={setFilters}
-                onRefresh={() => refetch()}
-              />
-              
-              <div className="bg-white dark:bg-grafana-panel rounded-lg border border-gray-200 dark:border-grafana-border shadow-grafana">
-                {!hasSearchCriteria ? (
-                  <div className="flex items-center justify-center py-16">
-                    <div className="text-center">
-                      <svg className="w-16 h-16 text-gray-300 dark:text-grafana-text-secondary mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            <LogFilters
+              filters={filters}
+              onFiltersChange={setFilters}
+              onRefresh={() => refetch()}
+            />
+
+            <div className="bg-white dark:bg-grafana-panel rounded-lg border border-gray-200 dark:border-grafana-border shadow-grafana">
+              {!hasSearchCriteria ? (
+                <div className="flex items-center justify-center py-16">
+                  <div className="text-center">
+                    <svg className="w-16 h-16 text-gray-300 dark:text-grafana-text-secondary mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                    <h3 className="text-lg font-medium text-gray-900 dark:text-grafana-text mb-2">Ready to explore</h3>
+                    <p className="text-gray-500 dark:text-grafana-text-secondary max-w-md">
+                      Start by entering search criteria above - Session ID, Provider ID, App ID, time range, or message content
+                    </p>
+                  </div>
+                </div>
+              ) : isLoading ? (
+                <div className="flex items-center justify-center py-16">
+                  <div className="text-center">
+                    <div className="w-8 h-8 border-2 border-grafana-accent border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+                    <p className="text-gray-600 dark:text-grafana-text-secondary">Loading logs...</p>
+                  </div>
+                </div>
+              ) : error ? (
+                <div className="p-6 border-l-4 border-grafana-error bg-red-50 dark:bg-red-900/20">
+                  <div className="flex items-center">
+                    <div className="w-5 h-5 text-grafana-error mr-3">
+                      <svg fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
                       </svg>
-                      <h3 className="text-lg font-medium text-gray-900 dark:text-grafana-text mb-2">Ready to explore</h3>
-                      <p className="text-gray-500 dark:text-grafana-text-secondary max-w-md">
-                        Start by entering search criteria above - Session ID, Provider ID, App ID, time range, or message content
+                    </div>
+                    <div>
+                      <h3 className="text-grafana-error font-medium">Error loading logs</h3>
+                      <p className="text-sm text-gray-600 dark:text-grafana-text-secondary mt-1">
+                        {(error as Error).message}
                       </p>
                     </div>
                   </div>
-                ) : isLoading ? (
-                  <div className="flex items-center justify-center py-16">
-                    <div className="text-center">
-                      <div className="w-8 h-8 border-2 border-grafana-accent border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
-                      <p className="text-gray-600 dark:text-grafana-text-secondary">Loading logs...</p>
-                    </div>
-                  </div>
-                ) : error ? (
-                  <div className="p-6 border-l-4 border-grafana-error bg-red-50 dark:bg-red-900/20">
-                    <div className="flex items-center">
-                      <div className="w-5 h-5 text-grafana-error mr-3">
-                        <svg fill="currentColor" viewBox="0 0 20 20">
-                          <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
-                        </svg>
-                      </div>
-                      <div>
-                        <h3 className="text-grafana-error font-medium">Error loading logs</h3>
-                        <p className="text-sm text-gray-600 dark:text-grafana-text-secondary mt-1">
-                          {(error as Error).message}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  // Always use regular LogViewer (virtualized viewer disabled due to UI issues)
-                  <LogViewer logs={logsData?.data || []} />
-                )}
-              </div>
+                </div>
+              ) : (
+                // Always use regular LogViewer (virtualized viewer disabled due to UI issues)
+                <LogViewer logs={logsData?.data || []} />
+              )}
             </div>
+          </div>
         </main>
       </div>
 

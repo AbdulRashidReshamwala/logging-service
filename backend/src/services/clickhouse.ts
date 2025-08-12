@@ -1,14 +1,11 @@
 import { createClient, ClickHouseClient } from '@clickhouse/client';
 import { ProcessedLog } from '../types';
-import { RedisService } from './redis';
-import { createHash } from 'crypto';
 
 export class ClickHouseService {
   private client: ClickHouseClient;
   private batchBuffer: ProcessedLog[] = [];
   private lastFlushTime: number = Date.now();
   private flushTimer: NodeJS.Timeout | null = null;
-  private redisService?: RedisService;
 
   constructor(
     private readonly config: {
@@ -20,10 +17,8 @@ export class ClickHouseService {
       batchSize: number;
       flushInterval: number;
       maxBatchAge: number;
-    },
-    redisService?: RedisService
+    }
   ) {
-    this.redisService = redisService;
     // Use HTTPS for production ClickHouse Cloud instances
     const protocol = process.env.CLICKHOUSE_TLS === 'true' ? 'https' : 'http';
     const host = `${protocol}://${config.host}:${config.port}`;
@@ -72,11 +67,7 @@ export class ClickHouseService {
       });
       console.log(`Flushed ${logsToInsert.length} logs to ClickHouse`);
       
-      // Invalidate cache when new data is inserted
-      if (this.redisService?.isConnected()) {
-        await this.redisService.invalidateLogCache();
-        console.log('Invalidated log cache after data insert');
-      }
+      console.log('Successfully inserted logs to ClickHouse');
     } catch (error) {
       console.error('Error inserting logs to ClickHouse:', error);
       this.batchBuffer.unshift(...logsToInsert);
@@ -84,22 +75,7 @@ export class ClickHouseService {
     }
   }
 
-  private getQueryHash(sql: string, params?: any): string {
-    const queryString = `${sql}:${JSON.stringify(params || {})}`;
-    return createHash('sha256').update(queryString).digest('hex');
-  }
-
-  async query(sql: string, params?: any, useCache: boolean = true): Promise<any> {
-    // Check Redis cache first for SELECT queries
-    if (useCache && sql.trim().toUpperCase().startsWith('SELECT') && this.redisService?.isConnected()) {
-      const queryHash = this.getQueryHash(sql, params);
-      const cached = await this.redisService.getCachedLogQuery(queryHash);
-      
-      if (cached) {
-        console.log(`Cache hit for query hash: ${queryHash.substring(0, 8)}...`);
-        return cached;
-      }
-    }
+  async query(sql: string, params?: any): Promise<any> {
 
     try {
       const result = await this.client.query({
@@ -109,14 +85,6 @@ export class ClickHouseService {
       });
       
       const data = await result.json();
-      
-      // Cache SELECT queries only in Redis
-      if (useCache && sql.trim().toUpperCase().startsWith('SELECT') && this.redisService?.isConnected()) {
-        const queryHash = this.getQueryHash(sql, params);
-        await this.redisService.cacheLogQuery(queryHash, data, 300); // 5 minutes
-        console.log(`Cached query result with hash: ${queryHash.substring(0, 8)}...`);
-      }
-      
       return data;
     } catch (error) {
       console.error('Error querying ClickHouse:', error);

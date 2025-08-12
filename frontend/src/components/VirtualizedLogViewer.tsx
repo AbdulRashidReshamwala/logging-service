@@ -1,6 +1,6 @@
 import React, { memo, useMemo, useCallback, useState, useRef, useEffect } from 'react';
 import { VariableSizeList as List } from 'react-window';
-import { Log } from '../api';
+import { Log } from '../helpers/api';
 
 interface LogRowProps {
   index: number;
@@ -34,7 +34,7 @@ const LogRow = memo<LogRowProps>(({ index, style, data }) => {
           <div className="whitespace-nowrap font-mono text-gray-600 dark:text-grafana-text-secondary text-xs pt-0.5">
             {formatTimestamp(log.timestamp).replace(',', '')}
           </div>
-          
+
           {/* Log Type */}
           <div className="whitespace-nowrap pt-0.5">
             <div className={`inline-flex items-center space-x-0.5 px-1.5 py-0.5 rounded text-xs font-medium ${getLogTypeColor(log.log_type)}`}>
@@ -42,26 +42,26 @@ const LogRow = memo<LogRowProps>(({ index, style, data }) => {
               <span className="uppercase text-xs">{log.log_type}</span>
             </div>
           </div>
-          
+
           {/* Session ID */}
           <div className="whitespace-nowrap pt-0.5">
             <code className="bg-gray-100 dark:bg-grafana-darker px-1.5 py-0.5 rounded text-xs text-gray-700 dark:text-grafana-text font-mono">
               {log.session_id?.substring(0, 6)}
             </code>
           </div>
-          
+
           {/* Source */}
           <div className="whitespace-nowrap text-gray-600 dark:text-grafana-text-secondary truncate text-xs pt-0.5">
             {log.source}
           </div>
-          
+
           {/* Log Line */}
           <div className="font-mono text-xs leading-tight text-gray-900 dark:text-grafana-text min-h-0">
             <div className="break-words whitespace-pre-wrap hyphens-auto overflow-wrap-anywhere">
               {log.log_line}
             </div>
           </div>
-          
+
           {/* Expand button */}
           <div className="whitespace-nowrap text-right pt-0.5">
             <button
@@ -98,19 +98,19 @@ const LogRow = memo<LogRowProps>(({ index, style, data }) => {
                 <p className="text-gray-900 dark:text-grafana-text mt-0.5 text-xs">{log.provider_id || 'N/A'}</p>
               </div>
             </div>
-            
+
             <div>
               <span className="font-semibold text-gray-700 dark:text-grafana-text-secondary uppercase tracking-wide text-xs">Full Message</span>
               <pre className="mt-0.5 text-gray-900 dark:text-grafana-text bg-white dark:bg-grafana-panel p-2 rounded border dark:border-grafana-border font-mono text-xs leading-snug overflow-x-auto">
-{log.log_line}
+                {log.log_line}
               </pre>
             </div>
-            
+
             {log.metadata && log.metadata !== '{}' && (
               <div>
                 <span className="font-semibold text-gray-700 dark:text-grafana-text-secondary uppercase tracking-wide text-xs">Metadata</span>
                 <pre className="mt-0.5 text-gray-900 dark:text-grafana-text bg-white dark:bg-grafana-panel p-2 rounded border dark:border-grafana-border font-mono text-xs leading-snug overflow-x-auto">
-{JSON.stringify(JSON.parse(log.metadata), null, 2)}
+                  {JSON.stringify(JSON.parse(log.metadata), null, 2)}
                 </pre>
               </div>
             )}
@@ -218,7 +218,7 @@ export const VirtualizedLogViewer: React.FC<VirtualizedLogViewerProps> = ({
 
     const baseHeight = 42; // Base height for collapsed row
     const expandedHeight = 200; // Additional height for expanded content
-    
+
     if (expandedRows.has(index)) {
       return baseHeight + expandedHeight;
     }
@@ -228,16 +228,16 @@ export const VirtualizedLogViewer: React.FC<VirtualizedLogViewerProps> = ({
 
     // Count explicit newlines first
     const explicitNewlines = (log.log_line.match(/\n/g) || []).length;
-    
+
     // Estimate character width and available space for log line column
     const logLineColumnWidth = 400; // Approximate pixel width for log line column
     const charWidth = 7; // Approximate character width in pixels for monospace font
     const charsPerLine = Math.floor(logLineColumnWidth / charWidth);
-    
+
     // Split by newlines and calculate wrapping for each line
     const lines = log.log_line.split('\n');
     let totalLines = 0;
-    
+
     lines.forEach(line => {
       if (line.length === 0) {
         totalLines += 1; // Empty line still takes space
@@ -245,7 +245,7 @@ export const VirtualizedLogViewer: React.FC<VirtualizedLogViewerProps> = ({
         totalLines += Math.ceil(line.length / charsPerLine);
       }
     });
-    
+
     if (totalLines > 1) {
       const lineHeight = 16; // 16px per line
       const additionalHeight = (totalLines - 1) * lineHeight;
