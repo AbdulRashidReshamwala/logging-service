@@ -57,7 +57,7 @@ jobs:
         run: |
           aws elasticbeanstalk create-application-version \
             --application-name "${{ env.APPLICATION_NAME }}" \
-            --version-label "${GITHUB_SHA}" \
+            --version-label "${GITHUB_SHA}-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ID}" \
             --source-bundle S3Bucket="${{ env.S3_BUCKET }}",S3Key="backend-deployment-${GITHUB_SHA}-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ID}.zip"
 
       - name: Deploy to environment
