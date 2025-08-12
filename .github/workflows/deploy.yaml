@@ -2,9 +2,8 @@ name: Deploy Backend to Elastic Beanstalk
 
 on:
   push:
-    branches: [main]
-    paths:
-      - "backend/**"
+    branches:
+      - main
   workflow_dispatch:
 
 env:
