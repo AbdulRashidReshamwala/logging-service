@@ -3,7 +3,7 @@ name: Deploy to AWS Elastic Beanstalk
 # Variables - Update these as needed
 env:
   AWS_REGION: ap-south-1
-  EB_APPLICATION_NAME: logstream-backend
+  EB_APPLICATION_NAME: log-stream-backend
   EB_ENVIRONMENT_NAME: logstream-backend-env
   S3_BUCKET: elasticbeanstalk-logstream-backend
   S3_FOLDER: logstream-backend
