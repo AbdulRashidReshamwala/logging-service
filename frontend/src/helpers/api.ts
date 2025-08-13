@@ -3,13 +3,11 @@ import { auth } from "../config/firebase";
 
 // Use environment-specific API base URL
 const getBaseURL = () => {
-  // In development, use the proxy
-  if (import.meta.env.DEV) {
-    return "/api";
-  }
-
   // In production, use the environment variable
-  return import.meta.env.VITE_API_URL || "https://your-backend-url.elasticbeanstalk.com";
+  return (
+    import.meta.env.VITE_API_URL ||
+    "https://logstream-backend.reclaimprotocol.org/api"
+  );
 };
 
 const api = axios.create({
