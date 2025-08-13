@@ -27,6 +27,8 @@ export function createLogsRouter(clickhouse: ClickHouseService): Router {
 
       const sessionGroups: Record<string, ProcessedLog[]> = {};
 
+
+
       logs.forEach((logEntry) => {
         if (!sessionGroups[logEntry.sessionId]) {
           sessionGroups[logEntry.sessionId] = [];
@@ -48,6 +50,11 @@ export function createLogsRouter(clickhouse: ClickHouseService): Router {
                 throw new Error('Invalid timestamp format');
               }
             } else {
+              // Check if it's nanoseconds (18+ digits) and convert to milliseconds
+              if (tsValue > 9999999999999999) { // 16 digits = max milliseconds
+                tsValue = Math.floor(tsValue / 1000000); // Convert nanoseconds to milliseconds
+              }
+
               // Valid integer timestamp
               timestamp = new Date(tsValue);
               if (isNaN(timestamp.getTime())) {
@@ -55,8 +62,14 @@ export function createLogsRouter(clickhouse: ClickHouseService): Router {
               }
             }
           } else if (typeof logEntry.ts === 'number') {
-            // Direct number timestamp
-            timestamp = new Date(logEntry.ts);
+            // Direct number timestamp - check if it's nanoseconds
+            if (logEntry.ts > 9999999999999999) { // 16 digits = max milliseconds
+              tsValue = Math.floor(logEntry.ts / 1000000); // Convert nanoseconds to milliseconds
+            } else {
+              tsValue = logEntry.ts;
+            }
+
+            timestamp = new Date(tsValue);
             if (isNaN(timestamp.getTime())) {
               throw new Error('Invalid timestamp value');
             }
@@ -67,8 +80,6 @@ export function createLogsRouter(clickhouse: ClickHouseService): Router {
           console.warn(`[Request ID: ${requestId}] Invalid timestamp for log entry: ${logEntry.ts}, using current time. Error: ${error}`);
           timestamp = new Date();
         }
-
-
 
         const processedLog: ProcessedLog = {
           timestamp: timestamp.toISOString().replace('T', ' ').replace('Z', ''),
