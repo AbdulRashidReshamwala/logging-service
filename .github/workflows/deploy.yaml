@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout Code
         uses: actions/checkout@v4
 
       - name: Setup Node.js
@@ -30,11 +30,11 @@ jobs:
           cd backend
           npm ci
 
-      # Option 1: Let EB run npm install/build
-      # Skip build here and zip raw source
-      - name: Build locally (optional)
+      - name: Build locally
         run: |
           cd backend
+          echo '${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}' > src/services/reclaim-logs-explorer-firebase-adminsdk-fbsvc-1cbd778cb9.json
+          echo "Added firebase service account json file"
           npm run build
 
       - name: Create deployment package
