@@ -1,4 +1,4 @@
-name: Deploy Backend to Elastic Beanstalk
+name: Deploy Backend to Elastic Beanstalk via S3
 
 on:
   push:
