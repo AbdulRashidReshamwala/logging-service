@@ -15,9 +15,9 @@ export function createLogsRouter(clickhouse: ClickHouseService): Router {
       const { logs, source = 'rn-app', deviceId = 'unknown' }: LogRequest = req.body;
 
       if (!logs || !Array.isArray(logs)) {
-        return res.status(400).json({ 
+        return res.status(400).json({
           message: 'Logs field is missing or invalid',
-          requestId 
+          requestId
         });
       }
 
@@ -32,7 +32,44 @@ export function createLogsRouter(clickhouse: ClickHouseService): Router {
           sessionGroups[logEntry.sessionId] = [];
         }
 
-        const timestamp = new Date(parseInt(logEntry.ts));
+        let timestamp: Date;
+
+        try {
+          let tsValue: number;
+
+          // Handle different timestamp formats
+          if (typeof logEntry.ts === 'string') {
+            // Try parsing as integer first
+            tsValue = parseInt(logEntry.ts);
+            if (isNaN(tsValue)) {
+              // If not a number, try parsing as ISO string
+              timestamp = new Date(logEntry.ts);
+              if (isNaN(timestamp.getTime())) {
+                throw new Error('Invalid timestamp format');
+              }
+            } else {
+              // Valid integer timestamp
+              timestamp = new Date(tsValue);
+              if (isNaN(timestamp.getTime())) {
+                throw new Error('Invalid timestamp value');
+              }
+            }
+          } else if (typeof logEntry.ts === 'number') {
+            // Direct number timestamp
+            timestamp = new Date(logEntry.ts);
+            if (isNaN(timestamp.getTime())) {
+              throw new Error('Invalid timestamp value');
+            }
+          } else {
+            throw new Error('Timestamp is not a string or number');
+          }
+        } catch (error) {
+          console.warn(`[Request ID: ${requestId}] Invalid timestamp for log entry: ${logEntry.ts}, using current time. Error: ${error}`);
+          timestamp = new Date();
+        }
+
+
+
         const processedLog: ProcessedLog = {
           timestamp: timestamp.toISOString().replace('T', ' ').replace('Z', ''),
           request_id: requestId,
@@ -47,6 +84,8 @@ export function createLogsRouter(clickhouse: ClickHouseService): Router {
             appId: logEntry.appId,
             providerId: logEntry.providerId,
             originalDeviceId: logEntry.deviceId,
+            originalTimestamp: logEntry.ts,
+            timestampType: typeof logEntry.ts,
           }),
         };
 
@@ -57,8 +96,7 @@ export function createLogsRouter(clickhouse: ClickHouseService): Router {
       await clickhouse.addLogs(allProcessedLogs);
 
       console.log(
-        `[${Date.now() - startTime}ms] [Request ID: ${requestId}] Successfully processed ${
-          allProcessedLogs.length
+        `[${Date.now() - startTime}ms] [Request ID: ${requestId}] Successfully processed ${allProcessedLogs.length
         } logs from ${Object.keys(sessionGroups).length} sessions`
       );
 
@@ -81,14 +119,14 @@ export function createLogsRouter(clickhouse: ClickHouseService): Router {
 
   router.get('/query', optionalAuth, requireAuth, async (req: AuthenticatedRequest, res: Response) => {
     try {
-      const { 
-        sessionId, 
-        deviceId, 
-        source, 
+      const {
+        sessionId,
+        deviceId,
+        source,
         logType,
         appId,
-        providerId, 
-        startTime, 
+        providerId,
+        startTime,
         endTime,
         logLine,
         limit = 100,
@@ -97,7 +135,7 @@ export function createLogsRouter(clickhouse: ClickHouseService): Router {
       } = req.query;
 
       let whereConditions: string[] = [];
-      
+
       if (sessionId) whereConditions.push(`session_id = '${sessionId}'`);
       if (deviceId) whereConditions.push(`device_id = '${deviceId}'`);
       if (source) whereConditions.push(`source = '${source}'`);
@@ -118,7 +156,7 @@ export function createLogsRouter(clickhouse: ClickHouseService): Router {
         whereConditions.push(`log_line LIKE '%${escapedLogLine}%'`);
       }
 
-      const whereClause = whereConditions.length > 0 
+      const whereClause = whereConditions.length > 0
         ? `WHERE ${whereConditions.join(' AND ')}`
         : '';
 
@@ -147,7 +185,7 @@ export function createLogsRouter(clickhouse: ClickHouseService): Router {
       `;
 
       let totalCount: number | undefined;
-      
+
       // Only get total count if explicitly requested (expensive operation)
       if (includeCount === 'true') {
         const countQuery = `
@@ -240,14 +278,14 @@ export function createLogsRouter(clickhouse: ClickHouseService): Router {
 
   router.get('/download', optionalAuth, requireAuth, async (req: AuthenticatedRequest, res: Response) => {
     try {
-      const { 
-        sessionId, 
-        deviceId, 
-        source, 
+      const {
+        sessionId,
+        deviceId,
+        source,
         logType,
         appId,
-        providerId, 
-        startTime, 
+        providerId,
+        startTime,
         endTime,
         logLine,
         format = 'txt',
@@ -255,7 +293,7 @@ export function createLogsRouter(clickhouse: ClickHouseService): Router {
       } = req.query;
 
       let whereConditions: string[] = [];
-      
+
       if (sessionId) whereConditions.push(`session_id = '${sessionId}'`);
       if (deviceId) whereConditions.push(`device_id = '${deviceId}'`);
       if (source) whereConditions.push(`source = '${source}'`);
@@ -275,7 +313,7 @@ export function createLogsRouter(clickhouse: ClickHouseService): Router {
         whereConditions.push(`log_line LIKE '%${escapedLogLine}%'`);
       }
 
-      const whereClause = whereConditions.length > 0 
+      const whereClause = whereConditions.length > 0
         ? `WHERE ${whereConditions.join(' AND ')}`
         : '';
 
