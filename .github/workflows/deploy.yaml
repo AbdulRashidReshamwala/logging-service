@@ -35,6 +35,15 @@ jobs:
           cd backend
           echo '${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}' > src/services/reclaim-logs-explorer-firebase-adminsdk-fbsvc-1cbd778cb9.json
           echo "Added firebase service account json file"
+
+          # Verify file was created
+          echo "=== Verifying file creation ==="
+          ls -la src/services/reclaim-logs-explorer-firebase-adminsdk-fbsvc-1cbd778cb9.json
+          echo "=== File size ==="
+          wc -c src/services/reclaim-logs-explorer-firebase-adminsdk-fbsvc-1cbd778cb9.json
+          echo "=== First few lines of file (without sensitive data) ==="
+          head -n 3 src/services/reclaim-logs-explorer-firebase-adminsdk-fbsvc-1cbd778cb9.json | sed 's/".*"/"[REDACTED]"/g'
+
           npm run build
 
       - name: Create deployment package
