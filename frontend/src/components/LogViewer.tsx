@@ -68,14 +68,14 @@ const LogViewer: React.FC<LogViewerProps> = ({ logs }) => {
 
   const formatTimestamp = (timestamp: string) => {
     const date = new Date(timestamp);
-    return date.toLocaleString('en-US', {
-      month: '2-digit',
-      day: '2-digit',
+    const time = date.toLocaleTimeString('en-US', {
+      hour12: false,
       hour: '2-digit',
       minute: '2-digit',
       second: '2-digit',
-      fractionalSecondDigits: 3,
     });
+    const ms = date.getMilliseconds().toString().padStart(3, '0');
+    return `${time}.${ms}`;
   };
 
   if (logs.length === 0) {
@@ -109,20 +109,14 @@ const LogViewer: React.FC<LogViewerProps> = ({ logs }) => {
         <table className="min-w-full text-xs">
           <thead>
             <tr className="border-b border-gray-200 dark:border-grafana-border bg-gray-50/50 dark:bg-grafana-darker/50">
-              <th className="px-2 py-1.5 text-left text-xs font-medium text-gray-500 dark:text-grafana-text-secondary uppercase tracking-wider" style={{ width: '140px' }}>
+              <th className="px-2 py-1.5 text-left text-xs font-medium text-gray-500 dark:text-grafana-text-secondary uppercase tracking-wider" style={{ width: '80px' }}>
                 Time
               </th>
-              <th className="px-2 py-1.5 text-left text-xs font-medium text-gray-500 dark:text-grafana-text-secondary uppercase tracking-wider" style={{ width: '80px' }}>
+              <th className="px-2 py-1.5 text-left text-xs font-medium text-gray-500 dark:text-grafana-text-secondary uppercase tracking-wider" style={{ width: '60px' }}>
                 Level
               </th>
-              <th className="px-2 py-1.5 text-left text-xs font-medium text-gray-500 dark:text-grafana-text-secondary uppercase tracking-wider" style={{ width: '80px' }}>
-                Session
-              </th>
-              <th className="px-2 py-1.5 text-left text-xs font-medium text-gray-500 dark:text-grafana-text-secondary uppercase tracking-wider" style={{ width: '100px' }}>
-                Source
-              </th>
-              <th className="px-2 py-1.5 text-left text-xs font-medium text-gray-500 dark:text-grafana-text-secondary uppercase tracking-wider" style={{ minWidth: '400px' }}>
-                Message
+              <th className="px-2 py-1.5 text-left text-xs font-medium text-gray-500 dark:text-grafana-text-secondary uppercase tracking-wider">
+                Log Message
               </th>
               <th className="px-2 py-1.5 text-left text-xs font-medium text-gray-500 dark:text-grafana-text-secondary uppercase tracking-wider" style={{ width: '30px' }}>
               </th>
@@ -132,29 +126,20 @@ const LogViewer: React.FC<LogViewerProps> = ({ logs }) => {
             {logs.map((log, index) => (
               <React.Fragment key={index}>
                 <tr className="hover:bg-gray-50 dark:hover:bg-grafana-darker/30 transition-colors">
-                  <td className="px-2 py-1.5 whitespace-nowrap text-xs font-mono text-gray-600 dark:text-grafana-text-secondary" style={{ width: '140px' }}>
-                    {formatTimestamp(log.timestamp).replace(',', '')}
+                  <td className="px-1 py-1 whitespace-nowrap text-xs font-mono text-gray-600 dark:text-grafana-text-secondary" style={{ width: '80px' }}>
+                    {formatTimestamp(log.timestamp)}
                   </td>
-                  <td className="px-2 py-1.5 whitespace-nowrap" style={{ width: '80px' }}>
-                    <div className={`inline-flex items-center space-x-0.5 px-1.5 py-0.5 rounded text-xs font-medium ${getLogTypeColor(log.log_type)}`}>
+                  <td className="px-1 py-1 whitespace-nowrap" style={{ width: '60px' }}>
+                    <div className={`inline-flex items-center px-1 py-0.5 rounded text-xs font-medium ${getLogTypeColor(log.log_type)}`}>
                       {getLogTypeIcon(log.log_type)}
-                      <span className="uppercase text-xs">{log.log_type}</span>
                     </div>
                   </td>
-                  <td className="px-2 py-1.5 whitespace-nowrap text-xs" style={{ width: '80px' }}>
-                    <code className="bg-gray-100 dark:bg-grafana-darker px-1.5 py-0.5 rounded text-xs text-gray-700 dark:text-grafana-text font-mono">
-                      {log.session_id.substring(0, 6)}
-                    </code>
-                  </td>
-                  <td className="px-2 py-1.5 whitespace-nowrap text-xs text-gray-600 dark:text-grafana-text-secondary truncate" style={{ width: '100px' }}>
-                    {log.source}
-                  </td>
-                  <td className="px-2 py-1.5 text-xs text-gray-900 dark:text-grafana-text" style={{ minWidth: '400px', maxWidth: '800px' }}>
+                  <td className="px-2 py-1 text-xs text-gray-900 dark:text-grafana-text">
                     <div className="font-mono leading-tight break-words whitespace-pre-wrap">
                       {log.log_line}
                     </div>
                   </td>
-                  <td className="px-2 py-1.5 whitespace-nowrap text-right" style={{ width: '30px' }}>
+                  <td className="px-1 py-1 whitespace-nowrap text-right" style={{ width: '30px' }}>
                     <button
                       onClick={() => toggleRow(index)}
                       className="text-grafana-accent hover:text-opacity-80 transition-colors p-0.5"
@@ -167,9 +152,17 @@ const LogViewer: React.FC<LogViewerProps> = ({ logs }) => {
                 </tr>
                 {expandedRows.has(index) && (
                   <tr>
-                    <td colSpan={6} className="px-3 py-2.5 bg-gray-50 dark:bg-grafana-darker border-l-2 border-grafana-accent">
+                    <td colSpan={4} className="px-3 py-2.5 bg-gray-50 dark:bg-grafana-darker border-l-2 border-grafana-accent">
                       <div className="space-y-2.5 text-xs">
-                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
+                          <div>
+                            <span className="font-semibold text-gray-700 dark:text-grafana-text-secondary uppercase tracking-wide text-xs">Session</span>
+                            <p className="text-gray-900 dark:text-grafana-text font-mono mt-0.5 break-all text-xs">{log.session_id}</p>
+                          </div>
+                          <div>
+                            <span className="font-semibold text-gray-700 dark:text-grafana-text-secondary uppercase tracking-wide text-xs">Source</span>
+                            <p className="text-gray-900 dark:text-grafana-text mt-0.5 text-xs">{log.source}</p>
+                          </div>
                           <div>
                             <span className="font-semibold text-gray-700 dark:text-grafana-text-secondary uppercase tracking-wide text-xs">Request ID</span>
                             <p className="text-gray-900 dark:text-grafana-text font-mono mt-0.5 break-all text-xs">{log.request_id}</p>
@@ -181,10 +174,6 @@ const LogViewer: React.FC<LogViewerProps> = ({ logs }) => {
                           <div>
                             <span className="font-semibold text-gray-700 dark:text-grafana-text-secondary uppercase tracking-wide text-xs">App ID</span>
                             <p className="text-gray-900 dark:text-grafana-text mt-0.5 text-xs">{log.app_id || 'N/A'}</p>
-                          </div>
-                          <div>
-                            <span className="font-semibold text-gray-700 dark:text-grafana-text-secondary uppercase tracking-wide text-xs">Provider ID</span>
-                            <p className="text-gray-900 dark:text-grafana-text mt-0.5 text-xs">{log.provider_id || 'N/A'}</p>
                           </div>
                         </div>
 

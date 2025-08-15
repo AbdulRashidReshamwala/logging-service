@@ -10,6 +10,7 @@
 ## Step 1: Configure Production ClickHouse
 
 Your production ClickHouse credentials are already configured in `.env.production`:
+
 ```
 CLICKHOUSE_HOST=ubdeurqb9h.ap-south-1.aws.clickhouse.cloud
 CLICKHOUSE_PORT=8443
@@ -84,8 +85,11 @@ firebase init hosting
 ## Step 6: Update Production URLs
 
 1. **Update vite.config.ts** with your actual Elastic Beanstalk URL:
+
    ```typescript
-   __API_BASE_URL__: JSON.stringify('https://your-actual-eb-url.elasticbeanstalk.com')
+   __API_BASE_URL__: JSON.stringify(
+     "https://your-actual-eb-url.elasticbeanstalk.com"
+   );
    ```
 
 2. **Update Firebase config** in `src/viewer/config/firebase.ts` with production values
@@ -93,16 +97,18 @@ firebase init hosting
 ## Step 7: Deploy
 
 ### Option 1: Deploy Everything at Once
+
 ```bash
 ./deploy.sh
 ```
 
 ### Option 2: Deploy Individually
+
 ```bash
 # Deploy backend only
 npm run deploy:backend
 
-# Deploy frontend only  
+# Deploy frontend only
 npm run deploy:frontend
 ```
 
@@ -115,10 +121,11 @@ npm run deploy:frontend
 ## Environment Variables Summary
 
 ### Backend (Elastic Beanstalk)
+
 - `CLICKHOUSE_HOST`: ubdeurqb9h.ap-south-1.aws.clickhouse.cloud
 - `CLICKHOUSE_PORT`: 8443
 - `CLICKHOUSE_USERNAME`: default
-- `CLICKHOUSE_PASSWORD`: _gJbrI2hN~3OR
+- `CLICKHOUSE_PASSWORD`: \_gJbrI2hN~3OR
 - `CLICKHOUSE_TLS`: true
 - `NODE_ENV`: production
 - `PORT`: 8081
@@ -126,6 +133,7 @@ npm run deploy:frontend
 - `ALLOWED_DOMAIN`: reclaimprotocol.org
 
 ### Frontend (Firebase)
+
 - Firebase client configuration in `src/viewer/config/firebase.ts`
 - API base URL pointing to your Elastic Beanstalk backend
 
@@ -163,4 +171,3 @@ npm run deploy:frontend
 1. **EB Instance**: Use t3.micro for low traffic
 2. **ClickHouse**: Monitor usage on ClickHouse Cloud
 3. **Firebase**: Free tier covers most use cases
-4. **Redis**: Consider AWS ElastiCache for caching if needed

@@ -18,13 +18,14 @@ logging-service/
 # Backend
 cd backend && npm install
 
-# Frontend  
+# Frontend
 cd frontend && npm install
 ```
 
 ### 2. Setup Environment Variables
 
 **Backend** (backend/.env):
+
 ```env
 CLICKHOUSE_HOST=localhost
 CLICKHOUSE_PORT=8123
@@ -34,6 +35,7 @@ CLICKHOUSE_PASSWORD=
 ```
 
 **Frontend** (frontend/.env):
+
 ```env
 VITE_API_URL=http://localhost:3000
 VITE_FIREBASE_API_KEY=your_firebase_api_key
@@ -54,6 +56,7 @@ cd frontend && npm run dev
 ## Deployment
 
 ### Backend (AWS Elastic Beanstalk)
+
 ```bash
 cd backend
 npm run build
@@ -63,6 +66,7 @@ eb deploy
 ```
 
 ### Frontend (Firebase Hosting)
+
 ```bash
 cd frontend
 npm run build
@@ -84,11 +88,11 @@ firebase deploy --only hosting
 - **Frontend**: React + TypeScript + Vite + Tailwind CSS
 - **Authentication**: Firebase Auth
 - **Database**: ClickHouse for log storage and analytics
-- **Caching**: In-memory caching (Redis removed for simplicity)
 
 ## Development
 
 Each package (backend/frontend) is independent with its own:
+
 - package.json and dependencies
 - Environment variables (.env files)
 - Build and deployment scripts
